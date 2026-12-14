@@ -313,6 +313,8 @@ sass:
 
 jekyll-minifier:
   exclude: ["robots.txt", "assets/js/search/*.js"]
+  # Sass already compresses styles; avoid a second pass over bundled icon fonts.
+  compress_css: false
   compress_javascript: false
   uglifier_args:
     harmony: true
