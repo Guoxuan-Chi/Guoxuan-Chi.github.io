@@ -31,6 +31,26 @@ def author_names(entry)
   end
 end
 
+def check_author_marks(entry, author_line, config)
+  expected_marks = entry.author.map { |name| name.last.to_s.scan(/[*∗†‡§¶‖&^]/).join }
+  actual_marks = author_line.css('.author-name').map do |node|
+    mark = node.next_element
+    mark && mark.matches?('sup.author-mark') ? normalize(mark.text) : ''
+  end
+  check(actual_marks == expected_marks, "#{entry.key}: missing or misplaced author superscripts")
+  expected_corresponding = author_names(entry).zip(expected_marks).filter_map { |name, marks| name if marks.include?('†') }
+  marked_names = author_line.css('.author-corresponding-mark').map { |mark| normalize(mark.previous_element.text) }
+  check(marked_names == expected_corresponding, "#{entry.key}: incorrect corresponding-author superscripts")
+  self_corresponding = entry.author.any? do |name|
+    name.last.to_s.include?('†') &&
+      config.dig('scholar', 'last_name').include?(name.last.to_s.gsub(/[*∗†‡§¶‖&^]/, '').strip) &&
+      config.dig('scholar', 'first_name').include?(name.first.to_s.strip)
+  end
+  icons = author_line.css('.author-corresponding-icon')
+  check(icons.length == (self_corresponding ? 1 : 0), "#{entry.key}: info icon must only identify Guoxuan Chi as a corresponding author")
+  check(!self_corresponding || author_line.element_children.last == icons.first, "#{entry.key}: info icon must follow the complete author list")
+end
+
 documents = %w[publications/index.html zh/publications/index.html].map do |path|
   Nokogiri::HTML(File.read(File.join(destination, path)))
 end
@@ -55,6 +75,7 @@ entries.each do |entry|
     author_line = row.at_css('.citation_author')
     names = author_line.css('.author-name').map { |node| normalize(node.text) }
     check(names == expected_names, "#{key}: authors missing, reordered, or altered: #{names.inspect}")
+    check_author_marks(entry, author_line, config)
     check(author_line.css('strong, b, em, i:not([data-toggle]), [onclick], [hidden]').empty?, "#{key}: emphasis or hidden author content")
     check(!author_line['style'].to_s.match?(/display\s*:\s*none/), "#{key}: invisible authors")
     if entry[:month].to_s.empty?
@@ -79,6 +100,7 @@ entries.each do |entry|
   check(values.call('author') == expected_names, "#{key}: incorrect citation_author tags")
   check(values.call('publication_date') == [entry.year.to_s], "#{key}: incorrect citation year")
   check(doc.css('h1.citation_title').length == 1, "#{key}: ambiguous paper title")
+  check_author_marks(entry, doc.at_css('.citation_author'), config)
   check(doc.at_css('.publication-abstract p')&.text.to_s.length > 100, "#{key}: missing complete visible abstract")
   check(doc.css('.publication-abstract.hidden, .publication-abstract[hidden]').empty?, "#{key}: abstract hidden")
   check(doc.css('meta[name="robots"][content*="noindex"]').empty?, "#{key}: noindex on a paper")

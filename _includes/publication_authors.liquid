@@ -2,6 +2,9 @@
   Keep every author in the initial HTML and use the same font for all names.
   Author data must not contain HTML. Superscript contribution marks are presentation only.
 {%- endcomment -%}
+{%- assign author_is_zh = false -%}
+{%- if page.lang contains 'zh' -%}{%- assign author_is_zh = true -%}{%- endif -%}
+{%- assign self_is_corresponding = false -%}
 {%- for author in include.entry.author_array -%}
   {%- assign author_first = author.first | strip_html | strip -%}
   {%- assign author_last = author.last | strip_html | regex_replace: '[*∗†‡§¶‖&^]', '' | strip -%}
@@ -20,11 +23,52 @@
   {%- if site.scholar.last_name contains author_last and site.scholar.first_name contains author_first -%}
     {%- assign author_is_self = true -%}
   {%- endif -%}
+  {%- assign author_is_corresponding = false -%}
+  {%- assign author_mark_description = '' -%}
+  {%- if author_marks contains '*' or author_marks contains '∗' -%}
+    {%- if author_is_zh -%}
+      {%- assign author_mark_description = '共同第一作者' -%}
+    {%- else -%}
+      {%- assign author_mark_description = 'Equal contribution' -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if author_marks contains '†' -%}
+    {%- assign author_is_corresponding = true -%}
+    {%- if author_is_self -%}{%- assign self_is_corresponding = true -%}{%- endif -%}
+    {%- if author_mark_description != blank -%}{%- assign author_mark_description = author_mark_description | append: '; ' -%}{%- endif -%}
+    {%- if author_is_zh -%}
+      {%- assign author_mark_description = author_mark_description | append: '通讯作者' -%}
+    {%- else -%}
+      {%- assign author_mark_description = author_mark_description | append: 'Corresponding author' -%}
+    {%- endif -%}
+  {%- endif -%}
   {%- unless forloop.first -%}, {% endunless -%}
   <span class="author-name{% if author_is_self %} author-self{% endif %}">
     {{- author_name | strip | escape -}}
   </span>
   {%- if author_marks != blank -%}
-    <sup>{{ author_marks | escape }}</sup>
+    <sup
+      class="author-mark{% if author_is_corresponding %} author-corresponding-mark{% endif %}"
+      title="{{ author_mark_description | escape }}"
+    >
+      {{- author_marks | escape -}}
+    </sup>
   {%- endif -%}
 {%- endfor -%}
+{%- if self_is_corresponding -%}
+  {%- if author_is_zh -%}
+    {%- assign author_icon_description = '迟国轩为本文通讯作者' -%}
+  {%- else -%}
+    {%- assign author_icon_description = 'Guoxuan Chi is a corresponding author' -%}
+  {%- endif -%}
+  <i
+    class="fa-solid fa-circle-info author-corresponding-icon"
+    data-toggle="popover"
+    data-placement="top"
+    data-html="false"
+    data-content="{{ author_icon_description | escape }}"
+    tabindex="0"
+    role="img"
+    aria-label="{{ author_icon_description | escape }}"
+  ></i>
+{%- endif -%}

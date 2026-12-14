@@ -1643,6 +1643,23 @@ a:hover {
   text-underline-offset: 0.15em;
 }
 
+.author.citation_author .author-mark {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.author.citation_author .author-corresponding-icon {
+  color: var(--bupt-blue);
+  cursor: help;
+  font-size: 0.85em;
+  margin-inline-start: 0.4em;
+}
+
+.author.citation_author .author-corresponding-icon:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .publication-detail {
   margin: 2rem auto 3rem;
   max-width: 850px;

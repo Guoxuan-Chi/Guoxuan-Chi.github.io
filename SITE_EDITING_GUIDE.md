@@ -89,6 +89,7 @@ bundle exec jekyll serve
 
 - `author` 只写姓名与已有的贡献标记，不要嵌入 `<strong>`、`<b>`、`<em>` 等 HTML。构建器会拒绝作者字段中的 HTML。
 - 所有作者在初始 HTML 中完整显示；`publication_authors.liquid` 统一渲染姓名。本站作者只用下划线区分，不改变姓名的字体、字号或字重；贡献标记以独立上标显示，机器元数据会去掉这些标记。
+- 通讯作者统一在姓氏后记录 `†`，渲染为姓名上标；共同第一作者沿用 `*`。所有作者均使用相同规则，并提供中英文标记提示。仅当迟国轩姓名带有 `†` 时，才在该论文作者行末显示信息图标；该图标由作者标记自动生成，不使用整篇论文的 `annotation` 判断。列表与单篇摘要页共用同一模板。新增通讯标记须核对论文原文，不按作者排序推断。
 - 标题与作者分别使用 `citation_title`、`citation_author` 类。多篇论文列表不输出页面级 `citation_*` meta 标签，避免把多篇论文混成一篇。
 - 有完整 `abstract` 的条目自动生成 `/assets/pdf/<BibTeX key>.html` 单篇页面，包含独立的 `citation_title`、每位作者各一个 `citation_author`、年份及可用的 DOI、刊物、页码等字段。摘要直接可见，列表标题链接到该页面，页面也进入 sitemap。
 - 本地论文 PDF 与对应摘要页同在 `/assets/pdf/`，通过绝对地址 `citation_pdf_url` 关联。域名和子路径取自 `_config.yml` 的 `url`、`baseurl`，不要硬编码部署地址。外站 PDF 不冒充同目录文件。
